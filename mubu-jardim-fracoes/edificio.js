@@ -88,7 +88,8 @@
   function mostraTip(k, cx, cy) {
     const id = idx2id[k], f = FRm[id];
     if (!k || !f) { tip.classList.remove('on'); box.style.cursor = arrastar ? 'grabbing' : 'grab'; return; }
-    tip.innerHTML = `<div class="k">Edifício ${f.b} · Piso ${f.p}</div><b class="serif">Fração ${f.c}</b><span>${f.t} · ${String(f.a).replace('.', ',')} m²${f.e ? ' + ' + String(f.e).replace('.', ',') + ' m² ext.' : ''}</span><em>${f.v ? 'Ver fração →' : 'Em preparação'}</em>`;
+    const S = (typeof SITE !== 'undefined' && SITE) || {}, un = S.unidade || 'Fração', fa = (v) => String(v).replace('.', ',');
+    tip.innerHTML = `<div class="k">${f.sub || `Edifício ${f.b} · Piso ${f.p}`}</div><b class="serif">${un} ${f.c}</b><span>${f.t} · ${fa(f.a)} m²${f.e ? ' + ' + fa(f.e) + ' m² ' + (S.extLabel || 'ext.') : ''}</span><em>${f.v ? (S.ver || 'Ver fração →') : (f.estado || 'Em preparação')}</em>`;
     const r = box.getBoundingClientRect(); tip.style.left = Math.min(r.width - 230, Math.max(10, cx - r.left + 16)) + 'px'; tip.style.top = Math.max(10, cy - r.top - 90) + 'px';
     tip.classList.toggle('ok', !!f.v); tip.classList.add('on'); box.style.cursor = 'pointer';
   }

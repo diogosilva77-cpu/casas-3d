@@ -149,6 +149,7 @@
   .tabs button, .pisos button { background:none; border:1px solid var(--line); color:var(--ink); font:inherit; font-size:13px; padding:10px 14px; min-height:44px; cursor:pointer; }
   .pisos span { font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--mute); margin-right:6px; }
   .pisos button { min-width:44px; }
+  .pisosE { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; } .pisosE button { background:none; border:1px solid var(--line); color:var(--ink); font:inherit; font-size:13px; padding:9px 14px; min-height:40px; cursor:pointer; } .pisosE button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
   .tabs button.on, .pisos button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
   .lista { display:grid; gap:8px; overflow:auto; padding-right:4px; }
   .fr { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:'c t e' 'c a e'; gap:2px 14px; align-items:center; text-align:left; background:rgba(244,239,232,.04); border:1px solid var(--line); color:var(--ink); font:inherit; padding:12px 14px; cursor:pointer; transition:background .25s,border-color .25s; }
@@ -191,26 +192,26 @@
 </style>
 </head>
 <body>
-<div id="load"><div class="n serif" style="font-size:28px;letter-spacing:.2em">MUBU JARDIM</div><div class="bar"><i></i></div><div class="n" id="pct">0 %</div></div>
+<div id="load"><div class="n serif" id="sload" style="font-size:28px;letter-spacing:.2em">MUBU JARDIM</div><div class="bar"><i></i></div><div class="n" id="pct">0 %</div></div>
 
-<header><div class="logo serif">MUBU Jardim</div><nav><a href="#inicio">Frações</a><a href="#explorar" class="sofr">Explorar</a><a href="#ficha" class="sofr">Ficha</a><a href="VISITA" id="visita1">Visita 3D</a></nav></header>
+<header><div class="logo serif" id="slogo">MUBU Jardim</div><nav><a href="#inicio" id="snav">Frações</a><a href="#explorar" class="sofr">Explorar</a><a href="#ficha" class="sofr">Ficha</a><a href="VISITA" id="visita1">Visita 3D</a></nav></header>
 
 <section id="inicio">
   <div class="bg"></div>
   <div class="esq">
     <div class="hero">
-      <div class="k">Lavandeira · Vila Nova de Gaia</div>
-      <h1 class="serif">MUBU Jardim</h1>
-      <p>Dois edifícios, 154 frações. Rode o edifício e toque numa fração — ou escolha-a na lista.</p>
+      <div class="k" id="shk">Lavandeira · Vila Nova de Gaia</div>
+      <h1 class="serif" id="shn">MUBU Jardim</h1>
+      <p id="shp">Dois edifícios, 154 frações. Rode o edifício e toque numa fração — ou escolha-a na lista.</p>
     </div>
     <div class="ved" id="ved"><canvas id="vc"></canvas><div class="vtip" id="vtip"></div><div class="vhint">Arraste para rodar · toque numa fração</div></div>
   </div>
   <div class="sel" id="sel">
-    <div class="k">Escolher fração</div>
+    <div class="k" id="sesc">Escolher fração</div>
     <div class="tabs" id="tabsB"></div>
     <div class="pisos" id="pisos"></div>
     <div class="lista" id="lista"></div>
-    <div class="nota">As outras frações ficam disponíveis à medida que forem preparadas.</div>
+    <div class="nota" id="snota">As outras frações ficam disponíveis à medida que forem preparadas.</div>
   </div>
 </section>
 
@@ -218,7 +219,7 @@
 
 <main id="fracao" hidden>
 <section id="topo">
-  <div><a href="#inicio" class="voltar">← Todas as frações</a><div class="k" id="fbk">Edifício 9A · Piso 6</div><h2 class="serif" id="fnome">Fração CP</h2>
+  <div><a href="#inicio" class="voltar" id="svoltar">← Todas as frações</a><div class="k" id="fbk">Edifício 9A · Piso 6</div><h2 class="serif" id="fnome">Fração CP</h2>
     <div class="facts" id="ffacts"></div></div>
   <div class="btns"><button class="btn fill" id="abrirTour3">Visita virtual 360°</button><button class="btn" id="entrar">Entrar na casa</button><button class="btn" id="verde">Ver a chegada</button></div>
 </section>
@@ -226,15 +227,16 @@
 
 <section id="explorar">
   <div class="head">
-    <div><div class="k">Fração CP · explore</div><h3 class="serif">Rode a casa.<br>Entre nas divisões.</h3></div>
+    <div><div class="k" id="exk">Fração CP · explore</div><h3 class="serif">Rode a casa.<br>Entre nas divisões.</h3></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn fill btn360" id="abrirTour" hidden>Visita virtual 360°</button><div class="seg" role="tablist"><button class="on" data-v="giro">3D</button><button data-v="planta">Planta</button></div></div>
   </div>
+  <div class="pisosE" id="pisosE" hidden></div>
   <div id="viewer"><canvas id="gc"></canvas><img class="planta" id="pimg" alt="Planta da fração CP" hidden><svg id="psvg" viewBox="0 0 1 1" preserveAspectRatio="none" hidden></svg><div id="labs"></div><div class="dica" id="dica">Arraste para rodar · toque numa divisão</div></div>
   <div id="salas"></div>
 </section>
 
 <div id="tour" aria-label="Visita virtual"><canvas id="tc"></canvas><div id="ths"></div>
-  <div class="top"><div><div class="k">Visita virtual · Fração CP</div><h4 id="tnome">—</h4></div><button class="x" id="tx" aria-label="Fechar">✕</button></div>
+  <div class="top"><div><div class="k" id="tk">Visita virtual · Fração CP</div><h4 id="tnome">—</h4></div><button class="x" id="tx" aria-label="Fechar">✕</button></div>
   <div class="mini"><div class="w" id="tmini"><img alt="Planta" id="tminiimg"></div></div>
   <div class="dica2">Arraste para olhar · toque nas setas para andar</div>
 </div>
@@ -242,36 +244,41 @@
 
 <section id="ficha">
   <div>
-    <div class="k">Edifício 9A · Piso 6</div>
-    <h3 class="serif">Fração CP — T3</h3>
-    <p>Apartamento de canto no último piso, com terraço. Sala e cozinha em open space, suíte, dois quartos e duas casas de banho.</p>
-    <div class="btns"><button class="btn fill" id="abrirTour2" hidden>Visita virtual 360°</button><a class="btn" href="VISITA" id="visita2">Visita 3D</a><a class="btn" href="#inicio">Todas as frações</a></div>
+    <div class="k" id="fk2">Edifício 9A · Piso 6</div>
+    <h3 class="serif" id="fh3">Fração CP — T3</h3>
+    <p id="fdesc"></p>
+    <div class="btns"><button class="btn fill" id="abrirTour2" hidden>Visita virtual 360°</button><a class="btn" href="VISITA" id="visita2">Visita 3D</a><a class="btn" href="#inicio" id="stodas">Todas as frações</a></div>
   </div>
-  <div>
-    <table>
-      <tr><td>Tipologia</td><td>T3</td></tr>
-      <tr><td>Área bruta privativa</td><td>98 m²</td></tr>
-      <tr><td>Área exterior (terraço)</td><td>14 m²</td></tr>
-      <tr><td>Estacionamento</td><td>L78 e L100</td></tr>
-      <tr><td>Arrumo</td><td>AR8</td></tr>
-      <tr><td>Piso</td><td>6 · último</td></tr>
-      <tr><td>Quartos</td><td>3 · 1 suíte</td></tr>
-      <tr><td>Casas de banho</td><td>2</td></tr>
-      <tr><td>Preço</td><td>Sob consulta</td></tr>
-    </table>
-  </div>
+  <div><table id="ftab"></table></div>
   <div class="gal" id="gal"></div>
 </section>
 </main>
-<footer><span>MUBU Jardim</span><span>Imagens ilustrativas, geradas a partir do projecto</span></footer>
+<footer><span id="sfoot">MUBU Jardim</span><span>Imagens ilustrativas, geradas a partir do projecto</span></footer>
 
 <script>window.LEVE = matchMedia("(max-width: 820px), (pointer: coarse)").matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);</script>
 <script src="seq.js"></script>
 <script src="explorar.js"></script>
+
 <script src="fracoes.js"></script>
 <script src="predio.js"></script>
 <script>
 const SEQ = window.SEQ, FR = window.FRACOES || [];
+// textos e dados do empreendimento (site.js); por omissão os do MUBU Jardim
+const SITE = Object.assign({
+  nome: 'MUBU Jardim', local: 'Lavandeira · Vila Nova de Gaia', texto: 'Dois edifícios, 154 frações. Rode o edifício e toque numa fração — ou escolha-a na lista.',
+  unidade: 'Fração', unidades: 'frações', ver: 'Ver fração →', nota: 'As outras frações ficam disponíveis à medida que forem preparadas.',
+  amostra: '9A-CP', tourInicio: 'sala', seqs: [['ext', 16], ['gav', 12], ['casa', 12]], entrar: [['int', 10]], explore: 'Rode a casa.<br>Entre nas divisões.',
+}, window.SITE || {});
+const DEF_FICHA = { '9A-CP': { desc: 'Apartamento de canto no último piso, com terraço. Sala e cozinha em open space, suíte, dois quartos e duas casas de banho.',
+  ficha: [['Tipologia', 'T3'], ['Área bruta privativa', '98 m²'], ['Área exterior (terraço)', '14 m²'], ['Estacionamento', 'L78 e L100'], ['Arrumo', 'AR8'], ['Piso', '6 · último'], ['Quartos', '3 · 1 suíte'], ['Casas de banho', '2'], ['Preço', 'Sob consulta']] } };
+(() => {
+  const t = (id, v, html) => { const e = document.getElementById(id); if (e && v != null) e[html ? 'innerHTML' : 'textContent'] = v; };
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  document.title = SITE.nome + ' — ' + cap(SITE.unidades);
+  t('sload', SITE.nome.toUpperCase()); t('slogo', SITE.nome); t('snav', cap(SITE.unidades)); t('shk', SITE.local); t('shn', SITE.nome); t('shp', SITE.texto);
+  t('sesc', 'Escolher ' + SITE.unidade.toLowerCase()); t('snota', SITE.nota); t('svoltar', '← Todas as ' + SITE.unidades); t('stodas', 'Todas as ' + SITE.unidades); t('sfoot', SITE.nome);
+  const ex = document.querySelector('#explorar h3'); if (ex) ex.innerHTML = SITE.explore;
+})();
 // ---------- filme (o prédio → a fração sai → vista de cima; e a entrada na sala) ----------
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const img = {}; let loaded = 0, need = 0;
@@ -282,7 +289,7 @@ const pct = document.getElementById('pct'), bar = document.querySelector('#load 
 function prog() { const p = Math.round(100 * loaded / Math.max(1, need)); pct.textContent = p + ' %'; bar.style.width = p + '%'; if (loaded >= need || (img.ext && img.ext[0].complete)) document.getElementById('load').classList.add('off'); }
 // primeiro só a imagem de fundo do início; o resto carrega em fundo
 document.querySelector('#inicio .bg').style.backgroundImage = `url(${src('ext', 0)})`;
-window.FILMES = {"fracao":{"src":"f/filme/fracao","fps":30,"dur":7.333,"seq":[{"seq":"ext","ini":0.0,"fim":2.8},{"seq":"gav","ini":2.8,"fim":4.767},{"seq":"casa","ini":4.767,"fim":7.333}]},"entrar":{"src":"f/filme/entrar","fps":30,"dur":3.4,"seq":[{"seq":"int","ini":0.0,"fim":3.4}]}};   // filmes em vídeo (filme_video.py): 30 fps, descodificados pela placa gráfica
+window.FILMES = window.FILMES || {"fracao":{"src":"f/filme/fracao","fps":30,"dur":7.333,"seq":[{"seq":"ext","ini":0.0,"fim":2.8},{"seq":"gav","ini":2.8,"fim":4.767},{"seq":"casa","ini":4.767,"fim":7.333}]},"entrar":{"src":"f/filme/entrar","fps":30,"dur":3.4,"seq":[{"seq":"int","ini":0.0,"fim":3.4}]}};   // filmes em vídeo (filme_video.py): 30 fps, descodificados pela placa gráfica
 if (!window.FILMES) pre('ext', () => pre('gav', () => pre('casa')));   // sem vídeo: imagens por fases
 else pre('ext');
 const preInt = () => pre('int');
@@ -371,17 +378,20 @@ function filme(lista, caps, fim, espera) {   // lista: [[dir, fps]], caps: {dir:
 }
 // ---------- escolher a fração ----------
 const fmtA = (v) => (v == null ? '—' : String(v).replace('.', ',').replace(/,0$/, '') + ' m²');
-let selB = '9A', selP = 6, marcada = null;
+const _am = FR.find((f) => f.id === SITE.amostra) || FR[0] || {};
+let selB = _am.b, selP = _am.p, marcada = null;
 function desenha() {
   const blocos = [...new Set(FR.map((f) => f.b))].sort((a, b) => parseInt(a) - parseInt(b));
+  document.getElementById('tabsB').hidden = blocos.length < 2;
   document.getElementById('tabsB').innerHTML = blocos.map((b) => `<button class="${b === selB ? 'on' : ''}" data-b="${b}">Edifício ${b}</button>`).join('');
   const pisos = [...new Set(FR.filter((f) => f.b === selB).map((f) => f.p))].sort((a, b) => b - a);
   if (!pisos.includes(selP)) selP = pisos[0];
+  document.getElementById('pisos').hidden = pisos.length < 2 && pisos[0] == null;
   document.getElementById('pisos').innerHTML = '<span>Piso</span>' + pisos.map((p) => `<button class="${p === selP ? 'on' : ''}" data-p="${p}">${p}</button>`).join('');
   document.getElementById('lista').innerHTML = FR.filter((f) => f.b === selB && f.p === selP).sort((a, b) => (b.v - a.v) || a.c.localeCompare(b.c)).map((f) => `
     <button class="fr${f.v ? ' ok' : ' off'}${f.id === marcada ? ' marc' : ''}" data-id="${f.id}">
-      <b>${f.c}</b><span class="t">${f.t}</span><span class="a">${fmtA(f.a)}${f.e ? ' · ext. ' + fmtA(f.e) : ''}</span>
-      <em>${f.v ? 'Ver fração →' : 'Em preparação'}</em></button>`).join('');
+      <b>${f.c}</b><span class="t">${f.t}</span><span class="a">${fmtA(f.a)}${f.e ? ' · ' + (SITE.extLabel || 'ext.') + ' ' + fmtA(f.e) : ''}</span>
+      <em>${f.v ? SITE.ver : (f.estado || 'Em preparação')}</em></button>`).join('');
 }
 const lista = document.getElementById('lista');
 lista.addEventListener('pointerover', (e) => { const b = e.target.closest('.fr'); if (b && e.pointerType === 'mouse' && window.__edificio) window.__edificio.destacar(b.dataset.id, true); });
@@ -400,20 +410,24 @@ function abrirFracao(id, comFilme) {
   const f = FR.find((x) => x.id === id); if (!f) return;
   const mostra = () => {
     document.getElementById('fracao').hidden = false; document.body.classList.add('comfr');
-    document.getElementById('fbk').textContent = `Edifício ${f.b} · Piso ${f.p}`; document.getElementById('fnome').textContent = `Fração ${f.c}`;
-    document.getElementById('ffacts').innerHTML = `<div><b>${f.t.split('·')[0]}</b><span>Tipologia</span></div><div><b>${fmtA(f.a)}</b><span>Área bruta</span></div><div><b>${fmtA(f.e)}</b><span>Exterior</span></div>`;
+    const sub = f.sub || `Edifício ${f.b} · Piso ${f.p}`, nm = `${SITE.unidade} ${f.c}`, df = Object.assign({}, DEF_FICHA[f.id] || {}, f);
+    document.getElementById('fbk').textContent = sub; document.getElementById('fnome').textContent = nm;
+    document.getElementById('ffacts').innerHTML = (f.factos || [[f.t.split('·')[0], 'Tipologia'], [fmtA(f.a), 'Área bruta'], [fmtA(f.e), 'Exterior']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+    document.getElementById('exk').textContent = nm + ' · explore'; document.getElementById('tk').textContent = 'Visita virtual · ' + nm;
+    document.getElementById('fk2').textContent = sub; document.getElementById('fh3').textContent = `${nm} — ${f.t.split('·')[0].trim()}`;
+    document.getElementById('fdesc').textContent = df.desc || ''; document.getElementById('ftab').innerHTML = (df.ficha || []).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
     preInt(); window.__giro && window.__giro();
     dispatchEvent(new Event('resize'));
     document.getElementById('topo').scrollIntoView({ behavior: comFilme ? 'auto' : 'smooth' });
   };
-  if (comFilme) filme([['ext', 16], ['gav', 12], ['casa', 12]], { ext: [`Edifício ${f.b}`, 'MUBU Jardim'], gav: [`Piso ${f.p}`, `Fração ${f.c}`], casa: [f.t, `${fmtA(f.a)} · ${fmtA(f.e)} exterior`] }, mostra);
+  if (comFilme) filme(SITE.seqs, f.caps || { ext: [`Edifício ${f.b}`, SITE.nome], gav: [`Piso ${f.p}`, `${SITE.unidade} ${f.c}`], casa: [f.t, `${fmtA(f.a)} · ${fmtA(f.e)} exterior`] }, mostra);
   else mostra();
 }
-document.getElementById('verde').onclick = () => abrirFracao('9A-CP', true);
-document.getElementById('entrar').onclick = () => filme([['int', 10]], { int: ['Fração CP', 'A sala'] }, () => window.__abrirTour && window.__abrirTour('sala'));
+document.getElementById('verde').onclick = () => abrirFracao(SITE.amostra, true);
+document.getElementById('entrar').onclick = () => { const f = FR.find((x) => x.id === SITE.amostra) || {}; filme(SITE.entrar, f.capsEntrar || { int: [`${SITE.unidade} ${f.c}`, 'A sala'] }, () => window.__abrirTour && window.__abrirTour(SITE.tourInicio)); };
 document.getElementById('abrirTour3').onclick = () => window.__abrirTour && window.__abrirTour('sala');
 for (const id of ['visita1', 'visita2']) { const a = document.getElementById(id); if (a) a.href = SEQ.visita; }
-const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { const im = new Image(); im.loading = 'lazy'; im.src = SEQ.base + s; gal.appendChild(im); });
+const gal = document.getElementById('gal'); if (gal) (SEQ.gal || []).forEach((s) => { const im = new Image(); im.loading = 'lazy'; im.src = SEQ.base + s; gal.appendChild(im); });
 
 // ---------- explorar: giro 360°, planta e divisões ----------
 (() => {
@@ -421,14 +435,18 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
   const NOME = { 'Sala/Cozinha': 'Sala e cozinha', 'Quarto Suíte': 'Suíte', 'I.S. 1': 'Casa de banho', 'I.S..3': 'Casa de banho da suíte', 'Circulação': 'Corredor', 'Terraço': 'Terraço', 'Quarto': 'Quarto' };
   const fmt = (a) => a.toFixed(1).replace('.', ',') + ' m²';
   const fl = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-  const rooms = X.giro.rooms.map((r) => ({ ...r, nome: NOME[r.name] || r.name, fotos: fl(X.fotos[String(r.id)]) }));
+  // moradias de vários pisos: X.niveis = [{nome, dir, pdir, n, giro, planta}] (montar_moradia.py); um piso de cada vez
+  const NV = X.niveis || null; let KI = NV ? Math.max(0, NV.findIndex((n) => n.k === X.inicio)) : 0;
+  let G = NV ? NV[KI].giro : X.giro, PL = NV ? NV[KI].planta : X.planta, GDIR = NV ? NV[KI].dir : 'giro', PDIR = NV ? NV[KI].pdir : 'planta';
+  const RMS = NV ? NV.flatMap((n) => n.giro.rooms.filter((r) => !n.giro.rooms.some((q) => q.id === r.id && q !== r))) : X.giro.rooms;
+  const rooms = RMS.filter((r, i, a) => a.findIndex((q) => q.id === r.id) === i).map((r) => ({ ...r, nome: NOME[r.name] || r.name, fotos: fl(X.fotos[String(r.id)]) }));
   rooms.forEach((r) => { r.foto = r.fotos[0] || null; });
   let q = 0; rooms.forEach((r) => { if (r.name === 'Quarto') r.nome = 'Quarto ' + (++q); });
   const byId = Object.fromEntries(rooms.map((r) => [r.id, r]));
   const cv = document.getElementById('gc'), g = cv.getContext('2d'), labs = document.getElementById('labs'), vw = document.getElementById('viewer');
-  const N = X.n, imgs = new Array(N); let loaded = 0;
+  let N = NV ? NV[KI].n : X.n, imgs = new Array(N); let loaded = 0;
   let pedido = false; const pedir = () => { if (pedido) return; pedido = true; const ordem = [...Array(N).keys()].sort((a, b) => (a % 6) - (b % 6) || a - b);   // primeiro 1 em cada 6, depois o resto
-    ordem.forEach((i) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { loaded++; if (i === ((Math.round(pos) % N) + N) % N) { ultimo = -1; draw(); } }; im.src = `${X.base}${window.LEVE ? 'm/' : ''}giro/${String(i).padStart(3, '0')}.webp`; imgs[i] = im; }); };
+    ordem.forEach((i) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { loaded++; if (i === ((Math.round(pos) % N) + N) % N) { ultimo = -1; draw(); } }; im.src = `${X.base}${window.LEVE ? 'm/' : ''}${GDIR}/${String(i).padStart(3, '0')}.webp`; imgs[i] = im; }); };
   window.__giro = pedir; let visivel = false, ultimo = -1;
   new IntersectionObserver((es) => { visivel = es[0].isIntersecting; if (visivel) pedir(); }, { rootMargin: '300px' }).observe(vw);
   let pos = 0, vel = 0, auto = true, view = 'giro', dragging = false, lx = 0, moved = 0;
@@ -442,7 +460,7 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
     if (!im || !im.naturalWidth || i === ultimo) return; ultimo = i;
     g.clearRect(0, 0, cv.width, cv.height);
     const [x, y, w, h] = fit(im); g.drawImage(im, x, y, w, h);
-    const L = X.giro.frames[String(i)] || [], d = Math.min(2, devicePixelRatio || 1);
+    const L = G.frames[String(i)] || [], d = Math.min(2, devicePixelRatio || 1);
     labs.innerHTML = L.filter((l) => l.vis && byId[l.id]).map((l) => { const r = byId[l.id];
       return `<div class="lab${r.foto ? '' : ' nofoto'}" data-id="${r.id}" style="left:${(x + l.x * w) / d}px;top:${(y + l.y * h) / d}px">${r.nome}<b>${fmt(r.area)}</b></div>`; }).join('');
   }
@@ -459,12 +477,13 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
   vw.addEventListener('click', (e) => { if (moved > 6) return; const t = e.target.closest('.lab, polygon'); if (!t) return; const r = byId[+t.dataset.id]; if (r && r.foto) abrir(r); });
   // planta
   const pimg = document.getElementById('pimg'), svg = document.getElementById('psvg');
-  pimg.src = X.base + 'planta/000.webp';
+  pimg.src = X.base + PDIR + '/000.webp';
   function planta() {
-    const r = vw.getBoundingClientRect(), iw = X.planta.res[0], ih = X.planta.res[1], s = Math.min(r.width / iw, r.height / ih), w = iw * s, h = ih * s, ox = (r.width - w) / 2, oy = (r.height - h) / 2;
+    if (!PL) { svg.innerHTML = ''; labs.innerHTML = ''; return; }
+    const r = vw.getBoundingClientRect(), iw = PL.res[0], ih = PL.res[1], s = Math.min(r.width / iw, r.height / ih), w = iw * s, h = ih * s, ox = (r.width - w) / 2, oy = (r.height - h) / 2;
     svg.style.left = ox + 'px'; svg.style.top = oy + 'px'; svg.style.width = w + 'px'; svg.style.height = h + 'px';
-    svg.innerHTML = X.planta.rooms.filter((p) => p.poly).map((p) => `<polygon data-id="${p.id}" points="${p.poly.map((q) => q.join(',')).join(' ')}"/>`).join('');
-    const L = X.planta.frames['0'] || [];
+    svg.innerHTML = PL.rooms.filter((p) => p.poly).map((p) => `<polygon data-id="${p.id}" points="${p.poly.map((q) => q.join(',')).join(' ')}"/>`).join('');
+    const L = PL.frames['0'] || [];
     labs.innerHTML = L.filter((l) => byId[l.id]).map((l) => { const rr = byId[l.id]; return `<div class="lab${rr.foto ? '' : ' nofoto'}" data-id="${rr.id}" style="left:${ox + l.x * w}px;top:${oy + l.y * h}px">${rr.nome}<b>${fmt(rr.area)}</b></div>`; }).join('');
   }
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
@@ -489,6 +508,14 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
   lb.querySelector('.n').onclick = () => { cur = (cur + 1) % fotos.length; mostra(); };
   addEventListener('keydown', (e) => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') lb.classList.remove('on'); if (e.key === 'ArrowLeft') lb.querySelector('.p').click(); if (e.key === 'ArrowRight') lb.querySelector('.n').click(); });
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('on'); });
+  if (NV) {   // escolha do piso
+    const pe = document.getElementById('pisosE'); pe.hidden = false;
+    pe.innerHTML = NV.map((n, k) => `<button data-k="${k}" class="${k === KI ? 'on' : ''}">${n.nome}</button>`).join('');
+    pe.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; if (k === KI) return;
+      KI = k; G = NV[k].giro; PL = NV[k].planta; GDIR = NV[k].dir; PDIR = NV[k].pdir; N = NV[k].n; imgs = new Array(N); loaded = 0; pedido = false; ultimo = -1;
+      pe.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); pimg.src = X.base + PDIR + '/000.webp';
+      pedir(); if (view === 'planta') planta(); else draw(); });
+  }
   size(); tick();
 })();
 
@@ -496,7 +523,7 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
 (() => {
   const X = window.EXPLORAR, T = X && X.tour; if (!T || !T.points.length) return;
   const NOMES = { corredor: 'Corredor', cozinha: 'Cozinha e jantar', sala: 'Sala', terraco: 'Terraço', suite: 'Suíte', quarto1: 'Quarto 1', quarto2: 'Quarto 2', is1: 'Casa de banho', is2: 'Casa de banho da suíte' };
-  const P = Object.fromEntries(T.points.map((p) => [p.id, { ...p, nome: NOMES[p.id] || p.id }]));
+  const P = Object.fromEntries(T.points.map((p) => [p.id, { ...p, nome: p.nome || NOMES[p.id] || p.id }]));
   const viz = {}; T.links.forEach(([a, b]) => { (viz[a] = viz[a] || []).push(b); (viz[b] = viz[b] || []).push(a); });
   const box = document.getElementById('tour'), cv = document.getElementById('tc'), hs = document.getElementById('ths');
   ['abrirTour', 'abrirTour2'].forEach((id) => { const b = document.getElementById(id); b.hidden = false; b.onclick = () => abrir(P.sala ? 'sala' : T.points[0].id); });
@@ -532,7 +559,7 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
       return { b, yaw: Math.atan2(x - A.x, y - A.y), pit: Math.max(-0.55, Math.min(-0.2, -Math.atan2(1.5, d))) }; }).sort((p, q) => p.yaw - q.yaw);
     for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) {   // setas na mesma direcção: empilha em altura
       const dy = Math.abs(((L[i].yaw - L[j].yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (dy < 0.25 && Math.abs(L[i].pit - L[j].pit) < 0.2) L[i].pit = L[j].pit + 0.22; }
-    hs.innerHTML = L.map((o) => `<div class="hs" data-id="${o.b}" data-yaw="${o.yaw}" data-pit="${o.pit}"><i></i><span>${P[o.b].nome}</span></div>`).join('');
+    hs.innerHTML = L.map((o) => `<div class="hs" data-id="${o.b}" data-yaw="${o.yaw}" data-pit="${o.pit}"><i></i><span>${P[o.b].nome}${T.niveisNomes && P[o.b].nivel !== P[cur].nivel ? ' · ' + (P[o.b].nivel > P[cur].nivel ? '↑ ' : '↓ ') + T.niveisNomes[P[o.b].nivel] : ''}</span></div>`).join('');
   }
   function proj(yw, pt) {
     const t = Math.tan(fov / 2), asp = cv.width / cv.height;
@@ -564,7 +591,10 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
     nomes(); setas(); if (olhar == null) { const o = P[id].open; if (o) { let b = 0; o.forEach((v, k) => { if (v > o[b]) b = k; }); yaw = b * Math.PI / 18; } } if (!aCorrer) requestAnimationFrame(frame);
     soltar(id); carregar(id, true).then((t) => { if (cur === id && t) tA = t; }); (viz[id] || []).forEach((b) => carregar(b, false));
   }
-  function nomes() { document.getElementById('tnome').textContent = P[cur].nome; mini.querySelectorAll('b').forEach((b) => b.classList.toggle('cur', b.dataset.id === cur)); }
+  function nomes() { document.getElementById('tnome').textContent = P[cur].nome; mini.querySelectorAll('b').forEach((b) => b.classList.toggle('cur', b.dataset.id === cur));
+    if (T.plantas) { const k = String(P[cur].nivel), pl = T.plantas[k];   // moradia: mini-planta do piso onde se está
+      if (pl && !mimg.src.endsWith(pl.img)) mimg.src = X.base + pl.img;
+      mini.querySelectorAll('b').forEach((b) => { b.style.display = String(P[b.dataset.id].nivel) === k ? '' : 'none'; }); } }
   async function ir(id) {
     if (anim) return; const from = cur, h = hs.querySelector(`.hs[data-id="${id}"]`);
     const y0 = yaw, f0 = fov, y1 = h ? +h.dataset.yaw : yaw; let dy = ((y1 - y0 + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
