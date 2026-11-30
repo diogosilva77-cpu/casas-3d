@@ -109,9 +109,9 @@
   #tour canvas { position:absolute; inset:0; width:100%; height:100%; cursor:grab; }
   #tour canvas.drag { cursor:grabbing; }
   #tour .hs { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; transition:opacity .2s; }
-  #tour .hs i { width:58px; height:58px; border-radius:50%; border:2px solid rgba(255,255,255,.9); background:rgba(255,255,255,.18); backdrop-filter:blur(4px); box-shadow:0 4px 18px rgba(0,0,0,.35); display:grid; place-items:center; transition:transform .2s, background .2s; transform:perspective(300px) rotateX(55deg); }
+  #tour .hs i { width:58px; height:58px; border-radius:50%; border:2px solid rgba(255,255,255,.9); background:rgba(255,255,255,.18); backdrop-filter:blur(4px); box-shadow:0 4px 18px rgba(0,0,0,.35); display:grid; place-items:center; transition:transform .2s, background .2s; transform:perspective(300px) rotateX(55deg) rotate(var(--r,0deg)); }
   #tour .hs i::after { content:''; width:14px; height:14px; border-top:3px solid #fff; border-left:3px solid #fff; transform:translateY(3px) rotate(45deg); }
-  #tour .hs:hover i { background:rgba(255,255,255,.4); transform:perspective(300px) rotateX(45deg) scale(1.08); }
+  #tour .hs:hover i { background:rgba(255,255,255,.4); transform:perspective(300px) rotateX(45deg) rotate(var(--r,0deg)) scale(1.08); }
   #tour .hs span { font-size:12px; letter-spacing:.08em; color:#fff; background:rgba(13,12,11,.62); padding:5px 10px; white-space:nowrap; }
   #tour .top { position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; padding:20px 3vw; background:linear-gradient(180deg,rgba(0,0,0,.5),transparent); pointer-events:none; }
   #tour .top .k { font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:rgba(255,255,255,.7); }
@@ -458,9 +458,12 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
     for (const [x, y] of T.doors || []) { const vx = B.x - A.x, vy = B.y - A.y, L2 = vx * vx + vy * vy; const t = Math.max(0, Math.min(1, ((x - A.x) * vx + (y - A.y) * vy) / L2));
       const d = Math.hypot(A.x + vx * t - x, A.y + vy * t - y); if (d < bd) { bd = d; best = [x, y]; } }
     return best || [B.x, B.y]; }
-  function setas() {
-    hs.innerHTML = (viz[cur] || []).map((b) => { const [x, y] = alvo(cur, b), A = P[cur], d = Math.hypot(x - A.x, y - A.y);
-      return `<div class="hs" data-id="${b}" data-yaw="${Math.atan2(x - A.x, y - A.y)}" data-pit="${-Math.atan2(1.5, Math.min(Math.max(d, 1.2), 2.6))}"><i></i><span>${P[b].nome}</span></div>`; }).join('');
+  function setas() {   // uma seta por divisão ligada, na porta (ou no ponto) dessa divisão, sempre dentro do campo de visão
+    const L = (viz[cur] || []).map((b) => { const A = P[cur], [x, y] = (T.alvos && T.alvos[cur + '>' + b]) || alvo(cur, b), d = Math.hypot(x - A.x, y - A.y);
+      return { b, yaw: Math.atan2(x - A.x, y - A.y), pit: Math.max(-0.55, Math.min(-0.2, -Math.atan2(1.5, d))) }; }).sort((p, q) => p.yaw - q.yaw);
+    for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) {   // setas na mesma direcção: empilha em altura
+      const dy = Math.abs(((L[i].yaw - L[j].yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (dy < 0.25 && Math.abs(L[i].pit - L[j].pit) < 0.2) L[i].pit = L[j].pit + 0.22; }
+    hs.innerHTML = L.map((o) => `<div class="hs" data-id="${o.b}" data-yaw="${o.yaw}" data-pit="${o.pit}"><i></i><span>${P[o.b].nome}</span></div>`).join('');
   }
   function proj(yw, pt) {
     const t = Math.tan(fov / 2), asp = cv.width / cv.height;
@@ -482,7 +485,7 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tA); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tB || tA);
     gl.uniform1f(U('mixv'), mixv); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pit'), pit); gl.uniform1f(U('t'), Math.tan(fov / 2)); gl.uniform1f(U('asp'), cv.width / cv.height);
     if (tA) gl.drawArrays(gl.TRIANGLES, 0, 3);
-    hs.querySelectorAll('.hs').forEach((h) => { const q = proj(+h.dataset.yaw, +h.dataset.pit); h.style.opacity = q && !anim ? 1 : 0; if (q) { h.style.left = q[0] + 'px'; h.style.top = q[1] + 'px'; } });
+    hs.querySelectorAll('.hs').forEach((h) => { const q = proj(+h.dataset.yaw, +h.dataset.pit); h.style.opacity = q && !anim ? 1 : 0; if (q) { h.style.left = q[0] + 'px'; h.style.top = q[1] + 'px'; h.style.setProperty('--r', (Math.atan2(q[0] - innerWidth / 2, innerHeight * 1.15 - q[1]) * 180 / Math.PI).toFixed(1) + 'deg'); } });
     const c = document.getElementById('tcone'), p = P[cur]; if (c && p) { c.style.left = p.pl[0] * 100 + '%'; c.style.top = p.pl[1] * 100 + '%'; c.style.transform = `rotate(${Math.atan2(Math.sin(yaw) * sgx, -Math.cos(yaw) * sgy) * 180 / Math.PI}deg)`; }
     requestAnimationFrame(frame);
   }
