@@ -162,7 +162,8 @@
   /* filme */
   #filme { position:fixed; inset:0; z-index:65; background:#0d0c0b; display:none; }
   #filme.on { display:block; }
-  #filme canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #filme canvas, #filme video { position:absolute; inset:0; width:100%; height:100%; }
+  #filme video { object-fit:cover; opacity:0; transition:opacity .25s; } #filme video.on { opacity:1; }
   .fcap { position:absolute; left:4vw; bottom:12vh; opacity:0; transform:translateY(16px); transition:opacity .6s, transform .8s; }
   .fcap.on { opacity:1; transform:none; }
   .fcap h2 { font-size:clamp(40px,6vw,96px); line-height:.95; margin-top:12px; }
@@ -213,7 +214,7 @@
   </div>
 </section>
 
-<div id="filme"><canvas id="cv"></canvas><div class="fcap" id="fcap"><div class="k" id="fk"></div><h2 class="serif" id="fh"></h2></div><button class="btn" id="saltar">Saltar</button></div>
+<div id="filme"><canvas id="cv"></canvas><video id="fv" muted playsinline preload="none" disablepictureinpicture></video><div class="fcap" id="fcap"><div class="k" id="fk"></div><h2 class="serif" id="fh"></h2></div><button class="btn" id="saltar">Saltar</button></div>
 
 <main id="fracao" hidden>
 <section id="topo">
@@ -281,14 +282,50 @@ const pct = document.getElementById('pct'), bar = document.querySelector('#load 
 function prog() { const p = Math.round(100 * loaded / Math.max(1, need)); pct.textContent = p + ' %'; bar.style.width = p + '%'; if (loaded >= need || (img.ext && img.ext[0].complete)) document.getElementById('load').classList.add('off'); }
 // primeiro só a imagem de fundo do início; o resto carrega em fundo
 document.querySelector('#inicio .bg').style.backgroundImage = `url(${src('ext', 0)})`;
-pre('ext', () => pre('gav', () => pre('casa')));   // por fases: não pede 100 imagens de uma vez
+window.FILMES = {"fracao":{"src":"f/filme/fracao","fps":30,"dur":7.333,"seq":[{"seq":"ext","ini":0.0,"fim":2.8},{"seq":"gav","ini":2.8,"fim":4.767},{"seq":"casa","ini":4.767,"fim":7.333}]},"entrar":{"src":"f/filme/entrar","fps":30,"dur":3.4,"seq":[{"seq":"int","ini":0.0,"fim":3.4}]}};   // filmes em vídeo (filme_video.py): 30 fps, descodificados pela placa gráfica
+if (!window.FILMES) pre('ext', () => pre('gav', () => pre('casa')));   // sem vídeo: imagens por fases
+else pre('ext');
 const preInt = () => pre('int');
 setTimeout(() => document.getElementById('load').classList.add('off'), 2500);
 function resize() { const r = Math.min(window.LEVE ? 1.5 : 1.75, devicePixelRatio || 1, 1920 / innerWidth); cv.width = innerWidth * r; cv.height = innerHeight * r; }
 addEventListener('resize', resize); resize();
 function cover(im, a) { if (!im || !im.naturalWidth) return; const W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; g.globalAlpha = a; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); }
 let play = null;
+const fv = document.getElementById('fv');
+function videoSrc(nome) { return window.FILMES[nome].src + (window.LEVE ? '_m' : '') + '.mp4'; }
+setTimeout(() => { if (window.FILMES && fv.preload === 'none') { fv.preload = 'auto'; fv.src = videoSrc('fracao'); fv.load(); } }, 2500);   // descarrega o filme enquanto se escolhe
+function filmeVideo(nome, caps, fim, recuo) {
+  const F = window.FILMES[nome], box = document.getElementById('filme'), fk = document.getElementById('fk'), fh = document.getElementById('fh'), cap = document.getElementById('fcap');
+  box.classList.add('on'); document.body.style.overflow = 'hidden'; resize();
+  g.globalAlpha = 1; g.fillStyle = '#0d0c0b'; g.fillRect(0, 0, cv.width, cv.height);
+  const im0 = nome === 'fracao' ? (img.ext && img.ext[0]) : null; if (im0 && im0.naturalWidth) cover(im0, 1);
+  let feito = false, comecou = false, raf = 0;
+  const limpar = () => { cancelAnimationFrame(raf); fv.onended = fv.onerror = fv.onplaying = null; removeEventListener('keydown', esc); };
+  const acabar = () => { if (feito) return; feito = true; limpar(); fv.pause(); fv.classList.remove('on'); box.classList.remove('on'); document.body.style.overflow = ''; cap.classList.remove('on'); fim && fim(); };
+  const falhar = () => { if (feito || comecou) return; feito = true; limpar(); F.falhou = true; fv.classList.remove('on'); recuo(); };   // sem vídeo: imagens no canvas
+  const esc = (e) => { if (e.key === 'Escape') acabar(); }; addEventListener('keydown', esc);
+  document.getElementById('saltar').onclick = acabar;
+  const src = videoSrc(nome); if (!fv.src.endsWith(src)) { fv.src = src; } fv.preload = 'auto'; fv.currentTime = 0;
+  fv.onerror = falhar; fv.onended = acabar;
+  fv.onplaying = () => { comecou = true; fv.classList.add('on'); };
+  const legenda = () => { const t = fv.currentTime, sq = F.seq.find((q) => t >= q.ini && t < q.fim + 0.01) || F.seq[F.seq.length - 1], c = caps[sq.seq];
+    if (c) { if (fh.textContent !== c[1]) { cap.classList.remove('on'); fk.textContent = c[0]; fh.textContent = c[1]; void cap.offsetWidth; } cap.classList.add('on'); } else cap.classList.remove('on');
+    if (!feito) raf = requestAnimationFrame(legenda); };
+  const t0 = performance.now();
+  const esperar = () => {   // começa quando há vídeo suficiente para não parar a meio (no máx. 8 s), com a percentagem à vista
+    if (feito) return;
+    const b = fv.buffered.length ? fv.buffered.end(fv.buffered.length - 1) : 0, pr = Math.min(1, b / F.dur);
+    if (fv.readyState >= 4 || pr > 0.97 || performance.now() - t0 > 8000) { cap.classList.remove('on'); fv.play().then(() => legenda()).catch(falhar); return; }
+    fk.textContent = 'A preparar o filme'; fh.textContent = Math.round(100 * pr) + ' %'; cap.classList.add('on');
+    if (performance.now() - t0 > 15000) { falhar(); return; }
+    setTimeout(esperar, 150);
+  };
+  if (fv.readyState < 1) fv.load();
+  esperar();
+  setTimeout(() => { if (!comecou && !feito && performance.now() - t0 > 14000) falhar(); }, 16000);
+}
 function filme(lista, caps, fim, espera) {   // lista: [[dir, fps]], caps: {dir:[k, h]}
+  if (!espera && window.FILMES && fv.canPlayType('video/mp4; codecs="avc1.640028"')) { const nome = lista[0][0] === 'int' ? 'entrar' : 'fracao'; if (window.FILMES[nome] && !window.FILMES[nome].falhou) return filmeVideo(nome, caps, fim, () => filme(lista, caps, fim)); }
   lista.forEach(([d]) => pre(d));
   const todas = () => lista.flatMap(([d]) => img[d] || []), prontas = () => todas().filter((im) => im.complete).length;
   const box = document.getElementById('filme'); box.classList.add('on'); document.body.style.overflow = 'hidden'; resize();
