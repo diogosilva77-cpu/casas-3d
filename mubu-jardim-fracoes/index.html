@@ -129,12 +129,20 @@
   @media (max-width:820px) { #tour .hs i { width:48px; height:48px; } #tour .dica2 { display:none; } }
 
   /* início: escolher a fração */
-  #inicio { position:relative; min-height:100vh; display:grid; grid-template-columns:1.1fr minmax(320px,440px); align-items:end; gap:4vw; padding:16vh 4vw 8vh; overflow:hidden; }
-  #inicio .bg { position:absolute; inset:0; background-size:cover; background-position:center; transform:scale(1.04); }
+  #inicio { position:relative; min-height:100vh; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,420px); align-items:center; gap:3vw; padding:12vh 4vw 6vh; overflow:hidden; }
+  #inicio .esq { display:flex; flex-direction:column; gap:2.4vh; min-width:0; }
+  .ved { position:relative; width:100%; aspect-ratio:1.6; max-height:70vh; border:1px solid var(--line); background:#0d0c0b; cursor:grab; touch-action:pan-y; overflow:hidden; user-select:none; -webkit-user-select:none; }
+  .ved canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .vhint { position:absolute; left:14px; bottom:12px; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:rgba(244,239,232,.75); background:rgba(13,12,11,.45); padding:7px 10px; pointer-events:none; }
+  .vtip { position:absolute; z-index:3; pointer-events:none; background:rgba(13,12,11,.88); backdrop-filter:blur(8px); border:1px solid var(--line); padding:12px 14px; min-width:190px; opacity:0; transform:translateY(6px); transition:opacity .15s, transform .15s; }
+  .vtip.on { opacity:1; transform:none; }
+  .vtip b { display:block; font-weight:400; font-size:26px; margin:2px 0 4px; } .vtip span { display:block; font-size:13px; } .vtip em { display:block; margin-top:8px; font-style:normal; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); } .vtip.ok em { color:var(--acc); }
+  .vtip .k { font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--mute); }
+  #inicio .bg { position:absolute; inset:0; background-size:cover; background-position:center; transform:scale(1.08); filter:blur(18px) saturate(.8); opacity:.55; }
   #inicio::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(13,12,11,.82) 0%,rgba(13,12,11,.35) 50%,rgba(13,12,11,.75) 100%), linear-gradient(0deg,rgba(13,12,11,.7),transparent 45%); }
   #inicio > * { position:relative; z-index:1; }
   #inicio .k, .sel .k, #topo .k { font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--mute); }
-  .hero h1 { font-size:clamp(64px,10vw,160px); line-height:.88; margin-top:14px; }
+  .hero h1 { font-size:clamp(44px,6vw,104px); line-height:.9; margin-top:10px; }
   .hero p { color:var(--mute); line-height:1.7; max-width:36ch; margin-top:18px; }
   .sel { background:rgba(13,12,11,.66); backdrop-filter:blur(14px); border:1px solid var(--line); padding:26px; max-height:76vh; display:flex; flex-direction:column; gap:16px; }
   .tabs, .pisos { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
@@ -149,7 +157,7 @@
   .fr em { grid-area:e; font-style:normal; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
   .fr.ok { border-color:var(--acc); } .fr.ok em { color:var(--acc); }
   .fr.ok:hover { background:rgba(201,138,91,.16); }
-  .fr:disabled { opacity:.45; cursor:default; }
+  .fr.off { opacity:.55; } .fr.off:hover, .fr.marc { opacity:1; background:rgba(244,239,232,.08); } .fr.marc { border-color:var(--ink); }
   .sel .nota { font-size:12px; color:var(--mute); line-height:1.5; }
   /* filme */
   #filme { position:fixed; inset:0; z-index:65; background:#0d0c0b; display:none; }
@@ -168,7 +176,7 @@
   .voltar { display:inline-block; color:var(--mute); text-decoration:none; font-size:12px; letter-spacing:.18em; text-transform:uppercase; margin-bottom:20px; }
   .voltar:hover { color:var(--ink); }
   body:not(.comfr) header .sofr { display:none; }
-  @media (max-width:900px) { #inicio { grid-template-columns:1fr; align-items:start; padding-top:14vh; } .sel { max-height:none; } }
+  @media (max-width:900px) { #inicio { grid-template-columns:1fr; align-items:start; padding:11vh 0 6vh; gap:3vh; } #inicio .esq { gap:2vh; } #inicio .hero { padding:0 5vw; } .ved { max-height:none; border-left:0; border-right:0; } .sel { max-height:none; margin:0 5vw; } }
   button.btn { font-family:inherit; cursor:pointer; } button.btn:not(.fill) { background:transparent; } button.btn:not(.fill):hover { background:var(--ink); color:var(--bg); }
   footer { padding:6vh 4vw; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); display:flex; justify-content:space-between; border-top:1px solid var(--line); }
   @media (max-width:820px) {
@@ -188,10 +196,13 @@
 
 <section id="inicio">
   <div class="bg"></div>
-  <div class="hero">
-    <div class="k">Lavandeira · Vila Nova de Gaia</div>
-    <h1 class="serif">MUBU<br>Jardim</h1>
-    <p>Dois edifícios, 154 frações. Escolha uma fração para a ver por dentro.</p>
+  <div class="esq">
+    <div class="hero">
+      <div class="k">Lavandeira · Vila Nova de Gaia</div>
+      <h1 class="serif">MUBU Jardim</h1>
+      <p>Dois edifícios, 154 frações. Rode o edifício e toque numa fração — ou escolha-a na lista.</p>
+    </div>
+    <div class="ved" id="ved"><canvas id="vc"></canvas><div class="vtip" id="vtip"></div><div class="vhint">Arraste para rodar · toque numa fração</div></div>
   </div>
   <div class="sel" id="sel">
     <div class="k">Escolher fração</div>
@@ -257,6 +268,7 @@
 <script src="seq.js"></script>
 <script src="explorar.js"></script>
 <script src="fracoes.js"></script>
+<script src="predio.js"></script>
 <script>
 const SEQ = window.SEQ, FR = window.FRACOES || [];
 // ---------- filme (o prédio → a fração sai → vista de cima; e a entrada na sala) ----------
@@ -272,7 +284,7 @@ document.querySelector('#inicio .bg').style.backgroundImage = `url(${src('ext', 
 pre('ext', () => pre('gav', () => pre('casa')));   // por fases: não pede 100 imagens de uma vez
 const preInt = () => pre('int');
 setTimeout(() => document.getElementById('load').classList.add('off'), 2500);
-function resize() { const r = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; }
+function resize() { const r = Math.min(window.LEVE ? 1.5 : 1.75, devicePixelRatio || 1, 1920 / innerWidth); cv.width = innerWidth * r; cv.height = innerHeight * r; }
 addEventListener('resize', resize); resize();
 function cover(im, a) { if (!im || !im.naturalWidth) return; const W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; g.globalAlpha = a; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); }
 let play = null;
@@ -291,26 +303,38 @@ function filme(lista, caps, fim, espera) {   // lista: [[dir, fps]], caps: {dir:
   }
   const fr = []; lista.forEach(([d, fps]) => (img[d] || []).forEach((im) => { if (im.naturalWidth) fr.push({ im, d, dt: 1000 / fps }); }));
   if (!fr.length) { box.classList.remove('on'); document.body.style.overflow = ''; fim && fim(); return; }
-  let t = 0, last = performance.now(), i = 0;
+  // linha do tempo: cada fotograma no seu instante; o tempo real passa por uma curva suave (arranca e pára devagar)
+  const st = []; let T = 0; fr.forEach((f) => { st.push(T); T += f.dt; });
+  const TR = T * 1.12, E = (x) => 0.55 * x + 0.45 * (x - Math.sin(2 * Math.PI * x) / (2 * Math.PI));
+  // descodificação antecipada fora da linha principal (janela de ~10 fotogramas): sem soluços a desenhar
+  const bm = new Map(), pedido = new Set();
+  const garante = (i) => { for (let j = Math.max(0, i - 1); j < Math.min(fr.length, i + 10); j++) if (!pedido.has(j) && window.createImageBitmap) { pedido.add(j); createImageBitmap(fr[j].im).then((b) => { if (feito) { b.close && b.close(); return; } bm.set(j, b); }).catch(() => {}); }
+    for (const [j, b] of bm) if (j < i - 2) { b.close && b.close(); bm.delete(j); } };
+  const desenhaF = (j, a) => { const b = bm.get(j), im = fr[j].im, w0 = im.naturalWidth, h0 = im.naturalHeight, W = cv.width, H = cv.height, s = Math.max(W / w0, H / h0), w = w0 * s, h = h0 * s;
+    g.globalAlpha = a; g.drawImage(b || im, (W - w) / 2, (H - h) / 2, w, h); };
   const fk = document.getElementById('fk'), fh = document.getElementById('fh'), cap = document.getElementById('fcap');
-  let feito = false; const acabar = () => { if (feito) return; feito = true; play = null; clearTimeout(seg); removeEventListener('keydown', esc); box.classList.remove('on'); document.body.style.overflow = ''; fim && fim(); };
+  let feito = false; const acabar = () => { if (feito) return; feito = true; play = null; clearTimeout(seg); removeEventListener('keydown', esc); box.classList.remove('on'); document.body.style.overflow = ''; for (const b of bm.values()) b.close && b.close(); bm.clear(); fim && fim(); };
   const esc = (e) => { if (e.key === 'Escape') acabar(); }; addEventListener('keydown', esc);
-  const seg = setTimeout(acabar, fr.reduce((a, f) => a + f.dt, 0) + 2500);   // segurança: se o browser parar as animações, o filme acaba na mesma
+  const seg = setTimeout(acabar, TR + 4000);   // segurança: se o browser parar as animações, o filme acaba na mesma
   document.getElementById('saltar').onclick = acabar;
+  let t0 = 0, i = 0;
   play = (now) => {
-    t += now - last; last = now;
-    while (i < fr.length - 1 && t >= fr[i].dt) { t -= fr[i].dt; i++; }
-    const a = fr[i], b = fr[Math.min(i + 1, fr.length - 1)], k = Math.min(1, t / a.dt);
-    g.globalAlpha = 1; g.fillStyle = '#0d0c0b'; g.fillRect(0, 0, cv.width, cv.height); cover(a.im, 1); if (b !== a && b.d === a.d) cover(b.im, k);
-    const c = caps[a.d]; if (c) { if (fh.textContent !== c[1]) { cap.classList.remove('on'); fk.textContent = c[0]; fh.textContent = c[1]; void cap.offsetWidth; } cap.classList.add('on'); } else cap.classList.remove('on');
-    if (i >= fr.length - 1 && t >= a.dt * 0.9) { setTimeout(acabar, 350); play = null; return; }
+    const x = Math.min(1, (now - t0) / TR), tt = T * E(x);
+    while (i < fr.length - 1 && tt >= st[i + 1]) i++;
+    garante(i);
+    const k = Math.min(1, (tt - st[i]) / fr[i].dt), j = Math.min(i + 1, fr.length - 1);
+    g.globalAlpha = 1; g.fillStyle = '#0d0c0b'; g.fillRect(0, 0, cv.width, cv.height); desenhaF(i, 1); if (j !== i && k > 0.01) desenhaF(j, k);
+    const c = caps[fr[i].d]; if (c) { if (fh.textContent !== c[1]) { cap.classList.remove('on'); fk.textContent = c[0]; fh.textContent = c[1]; void cap.offsetWidth; } cap.classList.add('on'); } else cap.classList.remove('on');
+    if (x >= 1) { setTimeout(acabar, 300); play = null; return; }
     requestAnimationFrame((n) => play && play(n));
   };
-  requestAnimationFrame((n) => { last = n; play(n); });
+  garante(0);   // espera (no máx. 1,2 s) que os primeiros fotogramas estejam descodificados
+  const ini = performance.now(), arranca = () => { if (feito) return; if (bm.size >= Math.min(8, fr.length) || performance.now() - ini > 1200 || !window.createImageBitmap) requestAnimationFrame((n) => { t0 = n; play && play(n); }); else setTimeout(arranca, 40); };
+  arranca();
 }
 // ---------- escolher a fração ----------
 const fmtA = (v) => (v == null ? '—' : String(v).replace('.', ',').replace(/,0$/, '') + ' m²');
-let selB = '9A', selP = 6;
+let selB = '9A', selP = 6, marcada = null;
 function desenha() {
   const blocos = [...new Set(FR.map((f) => f.b))].sort((a, b) => parseInt(a) - parseInt(b));
   document.getElementById('tabsB').innerHTML = blocos.map((b) => `<button class="${b === selB ? 'on' : ''}" data-b="${b}">Edifício ${b}</button>`).join('');
@@ -318,13 +342,21 @@ function desenha() {
   if (!pisos.includes(selP)) selP = pisos[0];
   document.getElementById('pisos').innerHTML = '<span>Piso</span>' + pisos.map((p) => `<button class="${p === selP ? 'on' : ''}" data-p="${p}">${p}</button>`).join('');
   document.getElementById('lista').innerHTML = FR.filter((f) => f.b === selB && f.p === selP).sort((a, b) => (b.v - a.v) || a.c.localeCompare(b.c)).map((f) => `
-    <button class="fr${f.v ? ' ok' : ''}" data-id="${f.id}" ${f.v ? '' : 'disabled'}>
+    <button class="fr${f.v ? ' ok' : ' off'}${f.id === marcada ? ' marc' : ''}" data-id="${f.id}">
       <b>${f.c}</b><span class="t">${f.t}</span><span class="a">${fmtA(f.a)}${f.e ? ' · ext. ' + fmtA(f.e) : ''}</span>
       <em>${f.v ? 'Ver fração →' : 'Em preparação'}</em></button>`).join('');
 }
+const lista = document.getElementById('lista');
+lista.addEventListener('pointerover', (e) => { const b = e.target.closest('.fr'); if (b && e.pointerType === 'mouse' && window.__edificio) window.__edificio.destacar(b.dataset.id, true); });
+lista.addEventListener('pointerleave', () => { if (window.__edificio) marcada ? window.__edificio.destacar(marcada, false) : window.__edificio.limpar(); });
+window.__fr = {   // o edifício manda abrir ou mostrar na lista
+  abrir(id) { abrirFracao(id, true); },
+  mostrar(id, rolar) { const f = FR.find((x) => x.id === id); if (!f) return; selB = f.b; selP = f.p; marcada = id; desenha();
+    const b = lista.querySelector(`[data-id="${id}"]`); if (b && rolar !== false) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+};
 document.getElementById('sel').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.b) { selB = b.dataset.b; desenha(); } else if (b.dataset.p) { selP = +b.dataset.p; desenha(); } else if (b.dataset.id) abrirFracao(b.dataset.id, true);
+  if (b.dataset.b) { selB = b.dataset.b; desenha(); } else if (b.dataset.p) { selP = +b.dataset.p; desenha(); } else if (b.dataset.id) { const f = FR.find((x) => x.id === b.dataset.id); if (f && f.v) abrirFracao(f.id, true); else { marcada = f.id; desenha(); window.__edificio && window.__edificio.destacar(f.id, true); } }
 });
 desenha();
 function abrirFracao(id, comFilme) {
@@ -526,5 +558,6 @@ const gal = document.getElementById('gal'); (SEQ.gal || []).forEach((s) => { con
   window.__abrirTour = abrir;
 })();
 </script>
+<script src="edificio.js"></script>
 </body>
 </html>
