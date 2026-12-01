@@ -14,7 +14,7 @@
   const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const mg = mc.getContext('2d', { willReadFrequently: true });
   const nome = (i) => String(i).padStart(3, '0');
   // modo vídeo (giro_video.py): uma volta inteira em vídeo, sem esbatimentos; máscaras em atlas
-  const V = P.video; let vid = null, poster = null, procura = false, aTocar = false;
+  const V = P.video; let vid = null, poster = null, procura = false, aTocar = false, semPlay = false, tPlay = 0, tVid0 = 0;
   if (V) {
     vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
     vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.style.cssText = 'position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
@@ -112,8 +112,15 @@
     }
     if (V) {
       if (rodaSo && visivel) {   // a rodar sozinho: o vídeo toca e a posição vem dele
-        if (!aTocar) { aTocar = true; if (Math.abs(vid.currentTime - tempoDe(pos)) > 0.1) vid.currentTime = tempoDe(pos); const pr = vid.play(); if (pr) pr.catch(() => { aTocar = false; auto = false; }); }
-        pos = vid.currentTime * V.fps / V.mult; pedir();
+        if (semPlay) {   // o browser não deixa tocar (ex.: iPhone em poupança de energia): roda a procurar imagem a imagem
+          pos += dt * N / (V.dur || 60); pedir();
+          const tt = tempoDe(pos); if (!procura && vid.readyState >= 1) { procura = true; vid.currentTime = tt; }
+        } else {
+          if (!aTocar) { aTocar = true; tPlay = now; tVid0 = vid.currentTime; if (Math.abs(vid.currentTime - tempoDe(pos)) > 0.1) { vid.currentTime = tempoDe(pos); tVid0 = tempoDe(pos); } const pr = vid.play(); if (pr) pr.catch(() => { aTocar = false; semPlay = true; }); }
+          else if (now - tPlay > 2500 && Math.abs(vid.currentTime - tVid0) < 0.05 && vid.readyState >= 2) { aTocar = false; vid.pause(); semPlay = true; }
+          if (aTocar && !vid.paused) pos = vid.currentTime * V.fps / V.mult;
+          pedir();
+        }
       } else {
         if (aTocar) { aTocar = false; vid.pause(); }
         const tt = tempoDe(pos);   // parado, a arrastar ou a ir para uma casa: procura a imagem certa (uma de cada vez)
@@ -140,7 +147,7 @@
     const r = box.getBoundingClientRect(); tip.style.left = Math.min(r.width - 230, Math.max(10, cx - r.left + 16)) + 'px'; tip.style.top = Math.max(10, cy - r.top - 90) + 'px';
     tip.classList.toggle('ok', !!f.v); tip.classList.add('on'); box.style.cursor = 'pointer';
   }
-  box.addEventListener('pointerdown', (e) => { arrastar = { x: e.clientX, p: pos, t: performance.now(), mov: 0, lx: e.clientX, lt: performance.now() }; alvo = null; vel = 0; ultimoToque = performance.now(); auto = false; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointerdown', (e) => { arrastar = { x: e.clientX, p: pos, t: performance.now(), mov: 0, lx: e.clientX, lt: performance.now() }; alvo = null; vel = 0; ultimoToque = performance.now(); auto = false; if (vid && semPlay) { const pr = vid.play(); if (pr) pr.then(() => { vid.pause(); semPlay = false; }).catch(() => {}); } box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', (e) => {
     if (arrastar) {
       const dx = e.clientX - arrastar.x; arrastar.mov = Math.max(arrastar.mov, Math.abs(dx));
@@ -152,7 +159,7 @@
   });
   box.addEventListener('pointerleave', () => { if (!arrastar) { hover = 0; tip.classList.remove('on'); pedir(); } });
   box.addEventListener('pointerup', (e) => {
-    const a = arrastar; arrastar = null; ultimoToque = performance.now(); if (!a) return;
+    const a = arrastar; arrastar = null; ultimoToque = performance.now(); auto = true; if (!a) return;
     if (a.mov > 6) return;   // foi um arrasto
     vel = 0; const k = noPixel(e.clientX, e.clientY);
     if (!k) { sel = 0; hover = 0; tip.classList.remove('on'); pedir(); return; }
