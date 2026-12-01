@@ -45,7 +45,7 @@
   if (V) { setTimeout(carregaAtlas, 200); setTimeout(() => ordem.forEach(carregaFoto), 600); }
   else { ordem.forEach(carregaFoto); setTimeout(() => ordem.forEach(carregaMasc), 400); }
 
-  let pos = 0, alvo = null, vel = 0, arrastar = null, ultimoToque = 0, hover = 0, sel = 0, auto = true, pend = false;
+  let pos = 0, alvo = null, vel = 0, arrastar = null, ultimoToque = 0, hover = 0, sel = 0, auto = true, pend = false, nDes = 0;
   const DISP = Object.values(FRm).filter((f) => f.v).map((f) => P.ids[f.id]).filter(Boolean);
   let T = { s: 1, ox: 0, oy: 0 };
   function size() { const r = box.getBoundingClientRect(), d = Math.min(LEVE ? 1.5 : 2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); pedir(); }
@@ -76,7 +76,7 @@
   let cacheOv = {};
   const proximo = (i) => { for (let k = 0; k < N; k++) for (const s of [1, -1]) { const j = ((i + s * k) % N + N) % N; if (foto[j] && foto[j].naturalWidth) return j; } return -1; };
   function desenha() {
-    pend = false; transf();
+    pend = false; nDes++; transf();
     const p = ((pos % N) + N) % N, a = Math.floor(p), b = (a + 1) % N, t = p - a;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.fillStyle = '#0d0c0b'; g.fillRect(0, 0, cv.width, cv.height);
@@ -183,7 +183,7 @@
       pedir();
     },
     limpar() { hover = 0; pedir(); },
-    estado() { return { pos: +pos.toFixed(3), alvo, vel: +vel.toFixed(3), auto, procura, aTocar, t: vid ? +vid.currentTime.toFixed(3) : null }; },
+    estado() { return { pend, nDes, pos: +pos.toFixed(3), alvo, vel: +vel.toFixed(3), auto, procura, aTocar, t: vid ? +vid.currentTime.toFixed(3) : null }; },
   };
   size();
 })();
