@@ -25,7 +25,7 @@
     poster = new Image(); poster.onload = () => pedir(); poster.src = `${base}predio/${LEVE ? 'm_' : ''}poster.webp`;
   }
   const tempoDe = (p) => (((p % N) + N) % N) * V.mult / V.fps + 0.25 / V.fps;   // instante do vídeo para a posição p (em vistas reais)
-  function carregaFoto(i) { if (foto[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => pedir(); im.src = `${base}predio/${LEVE ? 'm_' : ''}${nome(i)}.webp`; foto[i] = im; }
+  function carregaFoto(i) { if (foto[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (window.createImageBitmap) createImageBitmap(im).then((bm) => { bm.naturalWidth = bm.width; foto[i] = bm; pedir(); }).catch(() => pedir()); else pedir(); }; im.src = `${base}predio/${LEVE ? 'm_' : ''}${nome(i)}.webp`; foto[i] = im; }
   function carregaMasc(i) { if (masc[i]) return; const im = new Image(); im.onload = () => { mg.clearRect(0, 0, W, H); mg.drawImage(im, 0, 0, W, H); const d = mg.getImageData(0, 0, W, H).data, u = new Uint8Array(W * H); for (let p = 0; p < u.length; p++) u[p] = d[p * 4 + 3] > 127 ? d[p * 4] : 0; dados[i] = u; cacheOv = {}; pedir(); }; im.src = `${base}predio_ids/${nome(i)}.png`; masc[i] = im; }
   // primeiro um em cada 4 fotogramas (roda logo), depois o resto
   const ordem = [...Array(N).keys()].sort((a, b) => (a % 4) - (b % 4) || a - b);
@@ -99,7 +99,7 @@
       g.globalAlpha = 1; g.drawImage(foto[ia], T.ox, T.oy, dw, dh);
       if (ib !== ia && t > 0.02) { g.globalAlpha = t; g.drawImage(foto[ib], T.ox, T.oy, dw, dh); }
     }
-    if (ia < 0) { g.globalAlpha = 1; return; }
+    if (ia < 0 || (arrastar && arrastar.mov > 4)) { g.globalAlpha = 1; return; }   // a arrastar: sem máscaras (fica leve)
     const k = hover || sel, ra = realce(ia, k), rb = ib !== ia ? realce(ib, k) : null;
     if (ra) { g.globalAlpha = rb ? 1 - t : 1; g.drawImage(ra, T.ox, T.oy, dw, dh); }
     if (rb && t > 0.02) { g.globalAlpha = t; g.drawImage(rb, T.ox, T.oy, dw, dh); }
