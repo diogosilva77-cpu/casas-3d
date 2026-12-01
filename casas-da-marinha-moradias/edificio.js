@@ -13,11 +13,37 @@
   const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const og = ov.getContext('2d');
   const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const mg = mc.getContext('2d', { willReadFrequently: true });
   const nome = (i) => String(i).padStart(3, '0');
+  // modo vídeo (giro_video.py): uma volta inteira em vídeo, sem esbatimentos; máscaras em atlas
+  const V = P.video; let vid = null, poster = null, procura = false, aTocar = false;
+  if (V) {
+    vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
+    vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.style.cssText = 'position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
+    const TIPO = { av1: 'video/mp4; codecs="av01.0.08M.08"', hevc: 'video/mp4; codecs="hvc1.1.6.L150.90"', h264: 'video/mp4; codecs="avc1.640028"' };
+    const cod = (V.codecs || []).find((c) => TIPO[c] && vid.canPlayType(TIPO[c]) === 'probably') || (V.codecs || []).find((c) => TIPO[c] && vid.canPlayType(TIPO[c])) || null;
+    vid.src = cod ? `${V.src}_${cod}${LEVE ? '_m' : ''}.mp4` : `${V.src}${LEVE ? '_m' : ''}.mp4`; box.appendChild(vid);
+    vid.addEventListener('seeked', () => { procura = false; pedir(); }); vid.addEventListener('loadeddata', () => pedir());
+    poster = new Image(); poster.onload = () => pedir(); poster.src = `${base}predio/${LEVE ? 'm_' : ''}poster.webp`;
+  }
+  const tempoDe = (p) => (((p % N) + N) % N) * V.mult / V.fps + 0.25 / V.fps;   // instante do vídeo para a posição p (em vistas reais)
   function carregaFoto(i) { if (foto[i]) return; const im = new Image(); im.decoding = 'async'; im.onload = () => pedir(); im.src = `${base}predio/${LEVE ? 'm_' : ''}${nome(i)}.webp`; foto[i] = im; }
   function carregaMasc(i) { if (masc[i]) return; const im = new Image(); im.onload = () => { mg.clearRect(0, 0, W, H); mg.drawImage(im, 0, 0, W, H); const d = mg.getImageData(0, 0, W, H).data, u = new Uint8Array(W * H); for (let p = 0; p < u.length; p++) u[p] = d[p * 4 + 3] > 127 ? d[p * 4] : 0; dados[i] = u; cacheOv = {}; pedir(); }; im.src = `${base}predio_ids/${nome(i)}.png`; masc[i] = im; }
   // primeiro um em cada 4 fotogramas (roda logo), depois o resto
   const ordem = [...Array(N).keys()].sort((a, b) => (a % 4) - (b % 4) || a - b);
-  ordem.forEach(carregaFoto); setTimeout(() => ordem.forEach(carregaMasc), 400);
+  function carregaAtlas() {
+    const A = P.atlas;
+    for (let t = 0; t < A.n; t++) {
+      const im = new Image(); im.onload = () => {
+        const c = document.createElement('canvas'); c.width = A.cols * W; c.height = A.rows * H; const cg = c.getContext('2d', { willReadFrequently: true }); cg.drawImage(im, 0, 0);
+        const d = cg.getImageData(0, 0, c.width, c.height).data, CW = c.width;
+        for (let q = 0; q < A.k; q++) { const i = t * A.k + q; if (i >= N) break; const r = Math.floor(q / A.cols), cc = q % A.cols, u = new Uint8Array(W * H);
+          for (let y = 0; y < H; y++) { const o = ((r * H + y) * CW + cc * W) * 4; for (let x = 0; x < W; x++) u[y * W + x] = d[o + x * 4]; }
+          dados[i] = u; }
+        cacheOv = {}; pedir();
+      }; im.src = `${base}predio_ids/atlas_${String(t).padStart(2, '0')}.png`;
+    }
+  }
+  if (V) setTimeout(carregaAtlas, 200);
+  else { ordem.forEach(carregaFoto); setTimeout(() => ordem.forEach(carregaMasc), 400); }
 
   let pos = 0, alvo = null, vel = 0, arrastar = null, ultimoToque = 0, hover = 0, sel = 0, auto = true, pend = false;
   const DISP = Object.values(FRm).filter((f) => f.v).map((f) => P.ids[f.id]).filter(Boolean);
@@ -52,12 +78,21 @@
   function desenha() {
     pend = false; transf();
     const p = ((pos % N) + N) % N, a = Math.floor(p), b = (a + 1) % N, t = p - a;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.fillStyle = '#0d0c0b'; g.fillRect(0, 0, cv.width, cv.height);
-    const ia = foto[a] && foto[a].naturalWidth ? a : proximo(a), ib = foto[b] && foto[b].naturalWidth ? b : ia;
-    if (ia < 0) return;
     const dw = W * T.s, dh = H * T.s;
-    g.globalAlpha = 1; g.drawImage(foto[ia], T.ox, T.oy, dw, dh);
-    if (ib !== ia && t > 0.02) { g.globalAlpha = t; g.drawImage(foto[ib], T.ox, T.oy, dw, dh); }
+    let ia = a, ib = b;
+    if (V) {
+      if (vid.readyState >= 2) g.drawImage(vid, T.ox, T.oy, dw, dh);
+      else if (poster.naturalWidth) g.drawImage(poster, T.ox, T.oy, dw, dh); else return;
+      if (!dados[a]) ia = -1; if (!dados[b]) ib = ia;
+    } else {
+      ia = foto[a] && foto[a].naturalWidth ? a : proximo(a); ib = foto[b] && foto[b].naturalWidth ? b : ia;
+      if (ia < 0) return;
+      g.globalAlpha = 1; g.drawImage(foto[ia], T.ox, T.oy, dw, dh);
+      if (ib !== ia && t > 0.02) { g.globalAlpha = t; g.drawImage(foto[ib], T.ox, T.oy, dw, dh); }
+    }
+    if (ia < 0) { g.globalAlpha = 1; return; }
     const k = hover || sel, ra = realce(ia, k), rb = ib !== ia ? realce(ib, k) : null;
     if (ra) { g.globalAlpha = rb ? 1 - t : 1; g.drawImage(ra, T.ox, T.oy, dw, dh); }
     if (rb && t > 0.02) { g.globalAlpha = t; g.drawImage(rb, T.ox, T.oy, dw, dh); }
@@ -68,10 +103,22 @@
   function ciclo(now) {
     const dt = Math.min(0.1, (now - tAnt) / 1000); tAnt = now;
     const visivel = box.getBoundingClientRect().bottom > 0 && !document.getElementById('filme').classList.contains('on') && !document.hidden;
+    const kN = N / 36;   // as velocidades foram afinadas com 36 vistas
+    let rodaSo = false;
     if (visivel && !arrastar) {
-      if (alvo !== null) { let d = ((alvo - pos) % N + N * 1.5) % N - N / 2; const st = Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(3, Math.abs(d) * 4)); pos += st; if (Math.abs(d) < 0.01) { pos = alvo; alvo = null; } pedir(); }
-      else if (Math.abs(vel) > 0.05) { pos += vel * dt; vel *= Math.pow(0.04, dt); pedir(); }
-      else if (auto && now - ultimoToque > 7000) { pos += dt * 0.45; pedir(); }
+      if (alvo !== null) { let d = ((alvo - pos) % N + N * 1.5) % N - N / 2; const st = Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(3 * kN, Math.abs(d) * 4)); pos += st; if (Math.abs(d) < 0.01 * kN) { pos = alvo; alvo = null; } pedir(); }
+      else if (Math.abs(vel) > 0.05 * kN) { pos += vel * dt; vel *= Math.pow(0.04, dt); pedir(); }
+      else if (auto && now - ultimoToque > 7000) { if (V) rodaSo = true; else { pos += dt * 0.45; pedir(); } }
+    }
+    if (V) {
+      if (rodaSo && visivel) {   // a rodar sozinho: o vídeo toca e a posição vem dele
+        if (!aTocar) { aTocar = true; if (Math.abs(vid.currentTime - tempoDe(pos)) > 0.1) vid.currentTime = tempoDe(pos); const pr = vid.play(); if (pr) pr.catch(() => { aTocar = false; auto = false; }); }
+        pos = vid.currentTime * V.fps / V.mult; pedir();
+      } else {
+        if (aTocar) { aTocar = false; vid.pause(); }
+        const tt = tempoDe(pos);   // parado, a arrastar ou a ir para uma casa: procura a imagem certa (uma de cada vez)
+        if (!procura && vid.readyState >= 1 && Math.abs(vid.currentTime - tt) > 0.5 / V.fps) { procura = true; vid.currentTime = tt; }
+      }
     }
     requestAnimationFrame(ciclo);
   }
@@ -124,6 +171,7 @@
       pedir();
     },
     limpar() { hover = 0; pedir(); },
+    estado() { return { pos: +pos.toFixed(3), alvo, vel: +vel.toFixed(3), auto, procura, aTocar, t: vid ? +vid.currentTime.toFixed(3) : null }; },
   };
   size();
 })();
