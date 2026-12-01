@@ -42,7 +42,7 @@
       }; im.src = `${base}predio_ids/atlas_${String(t).padStart(2, '0')}.png`;
     }
   }
-  if (V) setTimeout(carregaAtlas, 200);
+  if (V) { setTimeout(carregaAtlas, 200); setTimeout(() => ordem.forEach(carregaFoto), 600); }
   else { ordem.forEach(carregaFoto); setTimeout(() => ordem.forEach(carregaMasc), 400); }
 
   let pos = 0, alvo = null, vel = 0, arrastar = null, ultimoToque = 0, hover = 0, sel = 0, auto = true, pend = false;
@@ -83,7 +83,14 @@
     const dw = W * T.s, dh = H * T.s;
     let ia = a, ib = b;
     if (V) {
-      if (vid.readyState >= 2) g.drawImage(vid, T.ox, T.oy, dw, dh);
+      const fa = foto[a] && foto[a].naturalWidth ? a : proximo(a);
+      if (aTocar && !vid.paused && vid.readyState >= 2) g.drawImage(vid, T.ox, T.oy, dw, dh);   // a rodar sozinho: vídeo
+      else if (fa >= 0) {   // a arrastar / parado: as vistas nítidas, resposta imediata
+        const fb = foto[b] && foto[b].naturalWidth ? b : fa;
+        g.drawImage(foto[fa], T.ox, T.oy, dw, dh);
+        if (fb !== fa && t > 0.02) { g.globalAlpha = t; g.drawImage(foto[fb], T.ox, T.oy, dw, dh); g.globalAlpha = 1; }
+      }
+      else if (vid.readyState >= 2) g.drawImage(vid, T.ox, T.oy, dw, dh);
       else if (poster.naturalWidth) g.drawImage(poster, T.ox, T.oy, dw, dh); else return;
       if (!dados[a]) ia = -1; if (!dados[b]) ib = ia;
     } else {
@@ -114,7 +121,6 @@
       if (rodaSo && visivel) {   // a rodar sozinho: o vídeo toca e a posição vem dele
         if (semPlay) {   // o browser não deixa tocar (ex.: iPhone em poupança de energia): roda a procurar imagem a imagem
           pos += dt * N / (V.dur || 60); pedir();
-          const tt = tempoDe(pos); if (!procura && vid.readyState >= 1) { procura = true; vid.currentTime = tt; }
         } else {
           if (!aTocar) { aTocar = true; tPlay = now; tVid0 = vid.currentTime; if (Math.abs(vid.currentTime - tempoDe(pos)) > 0.1) { vid.currentTime = tempoDe(pos); tVid0 = tempoDe(pos); } const pr = vid.play(); if (pr) pr.catch(() => { aTocar = false; semPlay = true; }); }
           else if (now - tPlay > 2500 && Math.abs(vid.currentTime - tVid0) < 0.05 && vid.readyState >= 2) { aTocar = false; vid.pause(); semPlay = true; }
@@ -123,8 +129,7 @@
         }
       } else {
         if (aTocar) { aTocar = false; vid.pause(); }
-        const tt = tempoDe(pos);   // parado, a arrastar ou a ir para uma casa: procura a imagem certa (uma de cada vez)
-        if (!procura && vid.readyState >= 1 && Math.abs(vid.currentTime - tt) > 0.5 / V.fps) { procura = true; vid.currentTime = tt; }
+
       }
     }
     requestAnimationFrame(ciclo);
