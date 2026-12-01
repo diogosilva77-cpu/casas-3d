@@ -156,7 +156,7 @@
   box.addEventListener('pointermove', (e) => {
     if (arrastar) {
       const dx = e.clientX - arrastar.x; arrastar.mov = Math.max(arrastar.mov, Math.abs(dx));
-      pos = arrastar.p - dx / box.getBoundingClientRect().width * N * 0.6;
+      pos = arrastar.p - dx / box.getBoundingClientRect().width * N * 0.6; pedir();
       const now = performance.now(); if (now - arrastar.lt > 16) { vel = -(e.clientX - arrastar.lx) / box.getBoundingClientRect().width * N * 0.6 / ((now - arrastar.lt) / 1000); arrastar.lx = e.clientX; arrastar.lt = now; }
       tip.classList.remove('on'); pedir(); return;
     }
