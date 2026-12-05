@@ -256,10 +256,12 @@
 <footer><span id="sfoot">Casas da Marinha</span><span>Imagens ilustrativas, geradas a partir do projecto</span></footer>
 
 <script>window.LEVE = matchMedia("(max-width: 820px), (pointer: coarse)").matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);</script>
-<script src="seq.js?v=1796144532"></script>
-<script src="explorar.js?v=1796144532"></script>
-<script src="site.js?v=1796144532"></script>
-<script src="fracoes.js?v=1796144532"></script>
+<script>(function () { var q = new URLSearchParams(location.search).get('casa'); window.CASA = /^[A-H]$/.test(q || '') ? q : 'I'; window.CB = CASA === 'I' ? '' : 'c/' + CASA + '/'; })();
+document.write('<script src="' + CB + 'seq.js?v=1796600000"><\/script><script src="' + CB + 'explorar.js?v=1796600000"><\/script>');</script>
+<script src="site.js?v=1796600000"></script>
+<script>if (CASA !== 'I') document.write('<script src="' + CB + 'filmes.js?v=1796600000"><\/script>'); </script>
+<script src="fracoes.js?v=1796600000"></script>
+<script>SITE.amostra = CASA;</script>
 <script src="predio.js?v=1796144532"></script>
 <script>
 const SEQ = window.SEQ, FR = window.FRACOES || [];
@@ -408,6 +410,7 @@ document.getElementById('sel').addEventListener('click', (e) => {
 desenha();
 function abrirFracao(id, comFilme) {
   const f = FR.find((x) => x.id === id); if (!f) return;
+  if (id !== SITE.amostra) { location.href = '?casa=' + id + '#abrir'; return; }
   const mostra = () => {
     document.getElementById('fracao').hidden = false; document.body.classList.add('comfr');
     const sub = f.sub || `Edifício ${f.b} · Piso ${f.p}`, nm = `${SITE.unidade} ${f.c}`, df = Object.assign({}, DEF_FICHA[f.id] || {}, f);
@@ -423,6 +426,7 @@ function abrirFracao(id, comFilme) {
   if (comFilme) filme(SITE.seqs, f.caps || { ext: [`Edifício ${f.b}`, SITE.nome], gav: [`Piso ${f.p}`, `${SITE.unidade} ${f.c}`], casa: [f.t, `${fmtA(f.a)} · ${fmtA(f.e)} exterior`] }, mostra);
   else mostra();
 }
+if (location.hash === '#abrir') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => abrirFracao(SITE.amostra, true), 300); }
 document.getElementById('verde').onclick = () => abrirFracao(SITE.amostra, true);
 document.getElementById('entrar').onclick = () => { const f = FR.find((x) => x.id === SITE.amostra) || {}; filme(SITE.entrar, f.capsEntrar || { int: [`${SITE.unidade} ${f.c}`, 'A sala'] }, () => window.__abrirTour && window.__abrirTour(SITE.tourInicio)); };
 document.getElementById('abrirTour3').onclick = () => window.__abrirTour && window.__abrirTour('sala');

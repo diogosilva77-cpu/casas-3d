@@ -1,0 +1,1 @@
+window.FILMES = {"fracao": {"fps": 30, "dur": 8.467, "seq": [{"seq": "ext", "ini": 0.0, "fim": 3.4}, {"seq": "abre", "ini": 3.4, "fim": 5.733}, {"seq": "casa", "ini": 5.733, "fim": 8.467}], "src": "c/B/f/filme/fracao"}, "entrar": {"fps": 30, "dur": 3.4, "seq": [{"seq": "int", "ini": 0.0, "fim": 3.4}], "src": "c/B/f/filme/entrar"}};

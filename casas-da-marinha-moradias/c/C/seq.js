@@ -1,0 +1,1 @@
+window.SEQ = {"base": "c/C/f/", "segs": [{"dir": "ext", "n": 31, "step": 1.0, "fadeIn": 0, "hold": 2}, {"dir": "abre", "n": 19, "step": 1.0, "fadeIn": 0, "hold": 2}, {"dir": "casa", "n": 25, "step": 1.0, "fadeIn": 0, "hold": 2}, {"dir": "int", "n": 25, "step": 1.0, "fadeIn": 0, "hold": 2}], "visita": "", "gal": ["casa/024.webp", "ext/030.webp"]};
